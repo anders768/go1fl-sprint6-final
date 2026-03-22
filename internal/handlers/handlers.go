@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"time"
@@ -51,22 +52,19 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) { // эндпоинт 
 	}
 	defer file.Close() // закрываем файл
 
-	// 3. Прочитать данные из файла.
-	data, err := os.ReadFile(handler.Filename) // в data - содержимое файла из формы, т.е. слайс байтов
+	// 3. Прочитать данные из потока файла (а не из файловой системы!)
+	data, err := io.ReadAll(file) // в data - содержимое файла из формы, т.е. слайс байтов
 	if err != nil {
-		http.Error(w, "ошибка при чтении файла", http.StatusInternalServerError)
+		http.Error(w, "ошибка при чтении файла: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
+	fmt.Fprintf(w, "Файл %s успешно загружен. Размер: %d байт.\n", handler.Filename, len(data))
 
 	// 4. Передать прочитанные данные в функцию автоопределения из пакета service, которую вы создали,
 	// чтобы получить переконвертируемую строку.
 	invertedString, err := service.InvertString(string(data)) // переконвертированная строка
 	if err != nil {
-		http.Error(w, "ошибка конвертации строки", http.StatusInternalServerError)
-		// 3 варианта вывести текстовое описание ошибки (два из них - под комментариями)
-		// w.Write([]byte(fmt.Sprint(err)))
-		// fmt.Fprintf(w, fmt.Sprint(err))
-		fmt.Fprintf(w, err.Error())
+		http.Error(w, "ошибка конвертации строки: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
