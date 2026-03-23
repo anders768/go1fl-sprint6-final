@@ -44,7 +44,7 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) { // эндпоинт 
 	r.ParseMultipartForm(10 << 20) // 10 MB
 
 	// 2. Получить файл из формы (не забудьте его закрыть).
-	file, handler, err := r.FormFile("myFile")
+	file, _, err := r.FormFile("myFile")
 	if err != nil {
 		http.Error(w, "ошибка при получении файла", http.StatusBadRequest) // Этот код статуса предложил ревьюер
 		// ("Это ошибка пользователя"), согласен с ним не полностью, т.к. ошибка может быть и не из-за пользователя,
