@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -47,7 +46,9 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) { // эндпоинт 
 	// 2. Получить файл из формы (не забудьте его закрыть).
 	file, handler, err := r.FormFile("myFile")
 	if err != nil {
-		http.Error(w, "ошибка при получении файла", http.StatusInternalServerError)
+		http.Error(w, "ошибка при получении файла", http.StatusBadRequest) // Этот код статуса предложил ревьюер
+		// ("Это ошибка пользователя"), согласен с ним не полностью, т.к. ошибка может быть и не из-за пользователя,
+		// но редакцию ревьюера оставлю.
 		return
 	}
 	defer file.Close() // закрываем файл
@@ -58,7 +59,7 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) { // эндпоинт 
 		http.Error(w, "ошибка при чтении файла: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	fmt.Fprintf(w, "Файл %s успешно загружен. Размер: %d байт.\n", handler.Filename, len(data))
+	// fmt.Fprintf(w, "Файл %s успешно загружен. Размер: %d байт.\n", handler.Filename, len(data))
 
 	// 4. Передать прочитанные данные в функцию автоопределения из пакета service, которую вы создали,
 	// чтобы получить переконвертируемую строку.
